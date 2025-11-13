@@ -1,5 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Molengo&display=swap");
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: "Molengo", sans-serif;
+  color: rgb(207, 207, 207);
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #666666;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
 }
