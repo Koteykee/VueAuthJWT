@@ -1,6 +1,8 @@
 <template>
   <Modal title="Login">
-    <LoginForm />
+    <template #default="{ close }">
+      <LoginForm @success="close" />
+    </template>
   </Modal>
 </template>
 

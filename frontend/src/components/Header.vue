@@ -1,22 +1,23 @@
 <template>
   <nav class="nav">
-    <div v-if="unauthorized" class="unauthorized">
+    <div v-if="!auth.isAuthenticated" class="wrapper">
       <LoginModal />
       <RegistrationModal />
     </div>
-    <div v-else class="authorized">
+    <div v-else class="wrapper">
       <router-link to="/user" class="nav-item">User Info</router-link>
-      <p class="nav-item">Logout</p>
+      <p @click="auth.logout" class="nav-item">Logout</p>
     </div>
   </nav>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useAuthStore } from "@/stores/counter";
 import LoginModal from "@/features/auth/LoginModal.vue";
 import RegistrationModal from "@/features/auth/RegistrationModal.vue";
 
-const unauthorized = ref(true);
+const auth = useAuthStore();
 </script>
 
 <style scoped>
@@ -27,11 +28,7 @@ const unauthorized = ref(true);
   gap: 50px;
 }
 
-.unauthorized {
-  display: flex;
-}
-
-.authorized {
+.wrapper {
   display: flex;
 }
 

@@ -1,16 +1,21 @@
 <template>
   <button @click="toggleModal" class="btn">{{ title }}</button>
   <div v-if="isOpen" class="darkness" @click="toggleModal"></div>
-  <div v-if="isOpen" class="modal-wrapper"><slot></slot></div>
+  <div v-if="isOpen" class="modal-wrapper">
+    <slot :close="toggleModal"></slot>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 
+const emit = defineEmits(["close"]);
+
 const isOpen = ref(false);
 
 const toggleModal = () => {
   isOpen.value = !isOpen.value;
+  if (!isOpen.value) emit("close");
 };
 
 const { title } = defineProps({
