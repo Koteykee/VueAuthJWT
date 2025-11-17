@@ -9,9 +9,10 @@
 import { onMounted, ref } from "vue";
 import axios from "axios";
 
-import { useUserStore, type User } from "@/stores/useUserStore";
+import { useUserStore } from "@/stores/useUserStore";
 import Layout from "@/components/Layout.vue";
 import UserInfo from "./UserInfo.vue";
+import type { User } from "@/api/user.api";
 
 const userStore = useUserStore();
 const user = ref<User | null>(null);
@@ -20,7 +21,7 @@ const errorMessage = ref<string | null>(null);
 const getUser = async () => {
   errorMessage.value = null;
   try {
-    const data = await userStore.getInfo();
+    const data = await userStore.getUserProfile();
     user.value = data;
     console.log(user.value);
   } catch (err: any) {
