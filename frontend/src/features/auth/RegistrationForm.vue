@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="register">
+  <form @submit.prevent="onRegister">
     <label for="username" class="text">Username</label>
     <input v-model="username" type="text" id="username" class="input" />
     <label for="password" class="text">Password</label>
@@ -13,11 +13,12 @@
     />
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <p v-if="message" class="message">{{ message }}</p>
-    <button class="btn">Login</button>
+    <button class="btn">Register</button>
   </form>
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
 import { ref } from "vue";
 
@@ -26,19 +27,17 @@ const password = ref("");
 const confirmPassword = ref("");
 const errorMessage = ref<string | null>(null);
 const message = ref<string | null>(null);
+const auth = useAuthStore();
 
-const register = async () => {
+const onRegister = async () => {
   errorMessage.value = null;
   message.value = null;
-  if (password.value !== confirmPassword.value) {
+  if (password !== confirmPassword) {
     errorMessage.value = "Пароли не совпадают";
     return;
   }
   try {
-    const { data } = await axios.post("http://localhost:8080/register/", {
-      username: username.value,
-      password: password.value,
-    });
+    const data = await auth.register(username.value, password.value);
     message.value = data.message;
     [username, password, confirmPassword].forEach(
       (field) => (field.value = "")
@@ -47,7 +46,7 @@ const register = async () => {
     if (axios.isAxiosError(err)) {
       errorMessage.value = err.response?.data?.error || "Ошибка авторизации";
     } else {
-      console.error("Неизвестная ошибка:", err);
+      console.log("Неизвестная ошибка:", err);
       errorMessage.value = "Неизвестная ошибка";
     }
   }

@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="login">
+  <form @submit.prevent="onLogin">
     <label for="username" class="text">Username</label>
     <input v-model="username" type="text" id="username" class="input" />
     <label for="password" class="text">Password</label>
@@ -10,9 +10,9 @@
 </template>
 
 <script setup lang="ts">
-import axios from "axios";
 import { ref } from "vue";
-import { useAuthStore } from "@/stores/counter";
+import { useAuthStore } from "@/stores/useAuthStore";
+import axios from "axios";
 
 const username = ref("");
 const password = ref("");
@@ -20,21 +20,16 @@ const errorMessage = ref<string | null>(null);
 const auth = useAuthStore();
 const emit = defineEmits(["success"]);
 
-const login = async () => {
+const onLogin = async () => {
+  errorMessage.value = null;
   try {
-    const { data } = await axios.post("http://localhost:8080/login", {
-      username: username.value,
-      password: password.value,
-    });
-
-    auth.setToken(data.token);
-    errorMessage.value = null;
+    await auth.login(username.value, password.value);
     emit("success");
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
-      errorMessage.value = err.response?.data?.error || "Authorization error";
+      errorMessage.value = err.response?.data?.error || "Ошибка авторизации";
     } else {
-      console.error("Неизвестная ошибка:", err);
+      console.log("Неизвестная ошибка:", err);
       errorMessage.value = "Неизвестная ошибка";
     }
   }

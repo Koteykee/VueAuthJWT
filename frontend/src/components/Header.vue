@@ -6,18 +6,24 @@
     </div>
     <div v-else class="wrapper">
       <router-link to="/user" class="nav-item">User Info</router-link>
-      <p @click="auth.logout" class="nav-item">Logout</p>
+      <p @click="onLogout" class="nav-item">Logout</p>
     </div>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { useAuthStore } from "@/stores/counter";
+import { useAuthStore } from "@/stores/useAuthStore";
 import LoginModal from "@/features/auth/LoginModal.vue";
 import RegistrationModal from "@/features/auth/RegistrationModal.vue";
+import { useRouter } from "vue-router";
 
 const auth = useAuthStore();
+const router = useRouter();
+
+const onLogout = () => {
+  auth.logout;
+  router.push("/");
+};
 </script>
 
 <style scoped>
@@ -36,6 +42,7 @@ const auth = useAuthStore();
   font-size: 26px;
   margin: 10px;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .nav-item:hover {

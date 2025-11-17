@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAuthStore } from "@/stores/counter";
+import { useAuthStore } from "@/stores/useAuthStore";
 import Layout from "./Layout.vue";
 
 const auth = useAuthStore();
