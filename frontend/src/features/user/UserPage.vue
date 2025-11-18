@@ -22,7 +22,6 @@ const getUser = async () => {
   try {
     const data = await userStore.getUserProfile();
     user.value = data;
-    console.log(user.value);
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
       errorMessage.value = err.response?.data?.error || "Ошибка авторизации";

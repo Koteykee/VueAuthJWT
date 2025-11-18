@@ -1,9 +1,11 @@
 <template>
   <div class="container">
     <div class="wrapper">
-      <img :src="user.avatar" alt="Avatar" />
-      <h3 class="username">{{ user.username }}</h3>
-      <div>
+      <div class="center-items">
+        <img :src="user.avatar" alt="Avatar" />
+        <h3 class="username">{{ user.username }}</h3>
+      </div>
+      <div class="left-items">
         <p class="about-title">About:</p>
         <p class="about">{{ user.about }}</p>
       </div>
@@ -26,7 +28,9 @@ const { user } = defineProps({
 <style scoped>
 .container {
   width: 60%;
+  min-width: 300px;
   display: flex;
+  justify-content: center;
   padding: 20px;
   margin: 20px auto;
   background-color: rgb(224, 224, 224);
@@ -36,7 +40,19 @@ const { user } = defineProps({
 .wrapper {
   display: flex;
   flex-direction: column;
+  width: 100%;
+}
+
+.center-items {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+}
+
+.left-items {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .username {

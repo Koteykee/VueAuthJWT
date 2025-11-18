@@ -1,29 +1,57 @@
 <template>
-  <form @submit.prevent="onLogin">
+  <form @submit="onLogin">
     <label for="username" class="text">Username</label>
-    <input v-model="username" type="text" id="username" class="input" />
+    <input
+      v-model="username"
+      v-bind="usernameAttrs"
+      id="username"
+      type="text"
+      class="input"
+    />
+    <div class="error">{{ errors.username }}</div>
     <label for="password" class="text">Password</label>
-    <input v-model="password" type="password" id="password" class="input" />
+    <input
+      v-model="password"
+      v-bind="passwordAttrs"
+      id="password"
+      type="password"
+      class="input"
+    />
+    <div class="error">{{ errors.password }}</div>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-    <button class="btn">Login</button>
+    <button type="submit" class="btn">Login</button>
   </form>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
+import { useForm } from "vee-validate";
+import * as yup from "yup";
+import { useAuthStore } from "@/stores/useAuthStore";
 
-const username = ref("");
-const password = ref("");
 const errorMessage = ref<string | null>(null);
 const auth = useAuthStore();
 const emit = defineEmits(["success"]);
 
-const onLogin = async () => {
+const { errors, handleSubmit, defineField } = useForm({
+  validationSchema: yup.object({
+    username: yup
+      .string()
+      .min(3, "Минимум 3 символа")
+      .required("Введите логин"),
+    password: yup
+      .string()
+      .min(3, "Минимум 3 символа")
+      .required("Введите пароль"),
+  }),
+});
+
+const onLogin = handleSubmit(async (values) => {
   errorMessage.value = null;
+
   try {
-    await auth.login(username.value, password.value);
+    await auth.login(values.username, values.password);
     emit("success");
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
@@ -33,7 +61,10 @@ const onLogin = async () => {
       errorMessage.value = "Неизвестная ошибка";
     }
   }
-};
+});
+
+const [username, usernameAttrs] = defineField("username");
+const [password, passwordAttrs] = defineField("password");
 </script>
 
 <style scoped>
