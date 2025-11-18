@@ -15,8 +15,23 @@ const router = createRouter({
       path: "/user",
       name: "User",
       component: UserPage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/:pathMatch(.*)*",
+      redirect: "/",
     },
   ],
+});
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem("token");
+
+  if (to.meta.requiresAuth && !token) {
+    return next("/");
+  }
+
+  next();
 });
 
 export default router;
