@@ -1,5 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Molengo&display=swap");
 
+:root {
+  --toastify-text-color-dark: #f1f1f1;
+  --toastify-color-success: rgb(240, 226, 147);
+}
+
 * {
   margin: 0;
   padding: 0;

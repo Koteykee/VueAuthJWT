@@ -1,6 +1,8 @@
 <template>
   <Modal title="Register">
-    <RegistrationForm />
+    <template #default="{ close }">
+      <RegistrationForm @success="close" />
+    </template>
   </Modal>
 </template>
 

@@ -37,28 +37,17 @@
 import { ref } from "vue";
 import axios from "axios";
 import { useForm } from "vee-validate";
-import * as yup from "yup";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { registrationSchema } from "./validation/registration.schema";
+import { toast } from "vue3-toastify";
 
 const errorMessage = ref<string | null>(null);
 const message = ref<string | null>(null);
 const auth = useAuthStore();
+const emit = defineEmits(["success"]);
 
-const { errors, handleSubmit, defineField, resetForm } = useForm({
-  validationSchema: yup.object({
-    username: yup
-      .string()
-      .min(3, "Минимум 3 символа")
-      .required("Введите логин"),
-    password: yup
-      .string()
-      .min(3, "Минимум 3 символа")
-      .required("Введите пароль"),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref("password")], "Пароли не совпадают")
-      .required("Подтвердите пароль"),
-  }),
+const { errors, handleSubmit, defineField } = useForm({
+  validationSchema: registrationSchema,
 });
 
 const onRegister = handleSubmit(async (values) => {
@@ -68,7 +57,8 @@ const onRegister = handleSubmit(async (values) => {
   try {
     const data = await auth.register(values.username, values.password);
     message.value = data.message;
-    resetForm();
+    emit("success");
+    toast.success(message.value);
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
       errorMessage.value = err.response?.data?.error || "Ошибка авторизации";

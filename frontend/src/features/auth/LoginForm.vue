@@ -27,24 +27,16 @@
 import { ref } from "vue";
 import axios from "axios";
 import { useForm } from "vee-validate";
-import * as yup from "yup";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { loginSchema } from "./validation/login.schema";
+import { toast } from "vue3-toastify";
 
 const errorMessage = ref<string | null>(null);
 const auth = useAuthStore();
 const emit = defineEmits(["success"]);
 
 const { errors, handleSubmit, defineField } = useForm({
-  validationSchema: yup.object({
-    username: yup
-      .string()
-      .min(3, "Минимум 3 символа")
-      .required("Введите логин"),
-    password: yup
-      .string()
-      .min(3, "Минимум 3 символа")
-      .required("Введите пароль"),
-  }),
+  validationSchema: loginSchema,
 });
 
 const onLogin = handleSubmit(async (values) => {
@@ -53,6 +45,7 @@ const onLogin = handleSubmit(async (values) => {
   try {
     await auth.login(values.username, values.password);
     emit("success");
+    toast.success("Добро пожаловать!");
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
       errorMessage.value = err.response?.data?.error || "Ошибка авторизации";
