@@ -3,30 +3,30 @@
     <label for="username" class="text">Username</label>
     <input
       v-model="username"
-      name="username"
+      v-bind="usernameAttrs"
       id="username"
       type="text"
       class="input"
     />
-    <span>{{ errors.username }}</span>
+    <div class="error">{{ errors.username }}</div>
     <label for="password" class="text">Password</label>
     <input
       v-model="password"
-      name="password"
+      v-bind="passwordAttrs"
       id="password"
       type="password"
       class="input"
     />
-    <span>{{ errors.password }}</span>
+    <div class="error">{{ errors.password }}</div>
     <label for="confirm-password" class="text">Confirm password</label>
     <input
       v-model="confirmPassword"
-      name="confirmPassword"
+      v-bind="confirmPasswordAttrs"
       id="confirm-password"
       type="password"
       class="input"
     />
-    <span>{{ errors.confirmPassword }}</span>
+    <div class="error">{{ errors.confirmPassword }}</div>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <p v-if="message" class="message">{{ message }}</p>
     <button type="submit" class="btn">Register</button>
@@ -36,34 +36,29 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import axios from "axios";
-import { useForm, useField } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as z from "zod";
+import { useForm } from "vee-validate";
+import * as yup from "yup";
 import { useAuthStore } from "@/stores/useAuthStore";
-
-const { value: username } = useField("username");
-const { value: password } = useField("password");
-const { value: confirmPassword } = useField("confirmPassword");
 
 const errorMessage = ref<string | null>(null);
 const message = ref<string | null>(null);
 const auth = useAuthStore();
 
-const schema = toTypedSchema(
-  z
-    .object({
-      username: z.string().min(3, "Минимум 3 символа"),
-      password: z.string().min(4, "Минимум 4 символа"),
-      confirmPassword: z.string().min(1, "Подтвердите пароль"),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      message: "Пароли не совпадают",
-      path: ["confirmPassword"],
-    })
-);
-
-const { handleSubmit, errors, resetForm } = useForm({
-  validationSchema: schema,
+const { errors, handleSubmit, defineField, resetForm } = useForm({
+  validationSchema: yup.object({
+    username: yup
+      .string()
+      .min(3, "Минимум 3 символа")
+      .required("Введите логин"),
+    password: yup
+      .string()
+      .min(3, "Минимум 3 символа")
+      .required("Введите пароль"),
+    confirmPassword: yup
+      .string()
+      .oneOf([yup.ref("password")], "Пароли не совпадают")
+      .required("Подтвердите пароль"),
+  }),
 });
 
 const onRegister = handleSubmit(async (values) => {
@@ -83,6 +78,10 @@ const onRegister = handleSubmit(async (values) => {
     }
   }
 });
+
+const [username, usernameAttrs] = defineField("username");
+const [password, passwordAttrs] = defineField("password");
+const [confirmPassword, confirmPasswordAttrs] = defineField("confirmPassword");
 </script>
 
 <style scoped>
