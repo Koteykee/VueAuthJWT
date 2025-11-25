@@ -13,11 +13,27 @@ While working on this project, I learned and successfully implemented the follow
 ```sh
 git clone https://github.com/Koteykee/VuePosts
 ```
-2. Install NPM packages
+2. Open terminal for backend
+```sh
+cd backend
+```
+3. Install NPM packages
 ```sh
 npm install
 ```
-3. Run application
+4. Run backend
+```sh
+npm run dev
+```
+5. Open terminal for frontend
+```sh
+cd frontend
+```
+6. Install NPM packages
+```sh
+npm install
+```
+7. Run frontend
 ```sh
 npm run dev
 ```
